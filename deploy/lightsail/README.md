@@ -105,6 +105,17 @@ aws cloudformation delete-stack --stack-name PartyBoxLightsail
 > Lightsail は EC2 と違い**月額制**なので、停止しても料金は変わりません。
 > 使わない期間が長いなら、スタックごと消すほうが安くなります（再作成は 5〜10 分）。
 
+スタックを消すと、サーバーの中のもの（`/opt/partybox/state/` の懇親会の進行・勝者の記録、`/opt/partybox/event-data/` の実データ）も消えます。残したいときは、先に手元へコピーしてください。
+
+1回目の `delete-stack` が `DELETE_FAILED` になることがあります（2026-11-29 に起きた）。
+固定IPとインスタンスを同時に消そうとして、インスタンスの削除が `Sorry, this static IP is not attached` で失敗するためです。
+固定IPは先に消えているので、もう一度 `delete-stack` を流せば消えます。
+
+```bash
+aws cloudformation wait stack-delete-complete --stack-name PartyBoxLightsail  # DELETE_FAILED ならもう一度 delete-stack
+aws lightsail get-instances --query 'instances[].name'                        # 消えたか確かめる
+```
+
 ## トラブルシュート
 
 | 症状 | 確認すること |
